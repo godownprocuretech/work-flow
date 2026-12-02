@@ -1,0 +1,252 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Company Role Flows</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600;700&display=swap">
+<style>
+/* Layout: header + company tabs, then per company: fact strip, role roster, swimlane grid (roles x stages), differences list */
+:root{
+  --bg:#f4f5f7; --surface:#ffffff; --sunk:#eceef2; --line:#d6dae1; --fg:#1b2230; --muted:#5d6676;
+  --accent:#2f55c4; --accent-soft:#e4eaf9; --auto:#7a5a10; --auto-soft:#fbf3df; --off:#9aa1ad;
+  --display:"IBM Plex Sans Condensed","Arial Narrow",system-ui,sans-serif;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#12161d; --surface:#1a2029; --sunk:#151a22; --line:#2c3441; --fg:#e4e8ef; --muted:#9aa3b2;
+  --accent:#8aa6f5; --accent-soft:#1f2a45; --auto:#e2c071; --auto-soft:#2e2713; --off:#6b7380; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12161d; --surface:#1a2029; --sunk:#151a22; --line:#2c3441; --fg:#e4e8ef; --muted:#9aa3b2;
+  --accent:#8aa6f5; --accent-soft:#1f2a45; --auto:#e2c071; --auto-soft:#2e2713; --off:#6b7380; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:14px;line-height:1.5}
+.wrap{max-width:1280px;margin:0 auto;padding-block:28px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:22px}
+header{display:grid;gap:6px}
+h1{font-family:var(--display);font-weight:700;font-size:30px;letter-spacing:.2px;margin:0;text-wrap:balance}
+.src{color:var(--muted);font-size:13px;margin:0;max-width:75ch}
+.src code,.mono{font-family:var(--mono);font-size:12px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;border-bottom:1px solid var(--line)}
+.tab{font:inherit;font-weight:500;background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);padding:10px 12px;cursor:pointer;margin-bottom:-1px;display:flex;gap:8px;align-items:baseline}
+.tab small{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.tab[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--accent)}
+.tab:focus-visible,.legend:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.panel{display:grid;gap:20px}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:flex-end}
+.head h2{font-family:var(--display);font-size:24px;margin:0}
+.head p{margin:2px 0 0;color:var(--muted)}
+.facts{display:flex;flex-wrap:wrap;gap:6px}
+.fact{background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:4px 8px;font-size:12px;white-space:nowrap}
+.fact b{font-weight:600}
+.fact.on{border-color:var(--accent);background:var(--accent-soft)}
+h3{font-family:var(--display);font-size:13px;text-transform:uppercase;letter-spacing:.9px;color:var(--muted);margin:0 0 8px}
+.roster{display:flex;flex-wrap:wrap;gap:6px}
+.role{display:flex;gap:8px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:5px 10px}
+.role .n{font-family:var(--mono);font-size:12px;color:var(--accent);font-variant-numeric:tabular-nums}
+.role.off{background:transparent;border-style:dashed;color:var(--off)}
+.role.off .n{color:var(--off)}
+.role.none{background:transparent;color:var(--muted)}
+.role.none .n{color:var(--muted)}
+.lanewrap{overflow-x:auto;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
+.lanes{display:grid;grid-template-columns:150px repeat(7,minmax(138px,1fr));min-width:1140px}
+.lanes > div{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:8px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.lanes > div:nth-child(8n){border-right:0}
+.colh{background:var(--sunk);font-family:var(--display);font-weight:600;font-size:12.5px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted)}
+.colh .num{font-family:var(--mono);font-weight:400;color:var(--accent);margin-right:4px}
+.laneh{background:var(--sunk);font-weight:600;justify-content:center}
+.laneh small{font-weight:400;color:var(--muted);font-size:12px}
+.laneh.sys{color:var(--auto)}
+.step{border-radius:4px;padding:6px 8px;font-size:12.5px;line-height:1.35;border:1px solid var(--accent);background:var(--accent-soft)}
+.step small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}
+.step.auto{border:1px dashed var(--auto);background:var(--auto-soft)}
+.step.idle{border:1px dashed var(--line);background:transparent;color:var(--muted)}
+.step.godown{border:1px solid var(--line);background:var(--sunk)}
+.legendrow{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted)}
+.legendrow span{display:inline-flex;gap:6px;align-items:center}
+.sw{width:22px;height:12px;border-radius:2px;display:inline-block}
+.sw.a{border:1px solid var(--accent);background:var(--accent-soft)}
+.sw.u{border:1px dashed var(--auto);background:var(--auto-soft)}
+.sw.i{border:1px dashed var(--line)}
+.sw.g{border:1px solid var(--line);background:var(--sunk)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+.cols > section{min-width:0}
+ul.diff{margin:0;padding-left:18px;display:grid;gap:6px;max-width:80ch}
+ul.diff li::marker{color:var(--accent)}
+table.ovr{width:100%;border-collapse:collapse;font-size:12.5px}
+.tblwrap{overflow-x:auto}
+table.ovr th,table.ovr td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+table.ovr th{font-weight:600;color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.5px}
+td.g{color:var(--accent);font-family:var(--mono);font-size:11.5px;white-space:nowrap}
+td.r{color:var(--muted);font-family:var(--mono);font-size:11.5px;white-space:nowrap}
+footer{color:var(--muted);font-size:12px;max-width:90ch}
+@media (max-width:600px){h1{font-size:24px}}
+@media (prefers-reduced-motion:no-preference){.panel{animation:fade .18s ease-out}@keyframes fade{from{opacity:.4}to{opacity:1}}}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Company Role Flows</h1>
+    <p class="src">How a request becomes a delivered item at each live Procurement OS company, broken down by role. Taken from the prod database <code>godown</code> on 2 Dec 2026: roles in use, roles switched off, company and per-user permission changes, workflow settings and ERP connection. Counts are records created in Procurement OS (imported history excluded).</p>
+  </header>
+
+  <nav class="tabs" role="tablist" id="tabs"></nav>
+  <div class="legendrow" aria-label="Legend">
+    <span><i class="sw a"></i>A person does this</span>
+    <span><i class="sw u"></i>Happens automatically</span>
+    <span><i class="sw g"></i>Godown and its vendors</span>
+    <span><i class="sw i"></i>Possible but not happening, or switched off</span>
+  </div>
+  <main id="panel"></main>
+
+  <footer>Rules behind the flow (from the backend): every indent needs the Admin step; it approves itself when no one other than the raiser holds Admin approval for that site. The Plant Head step comes up only when the raiser is over a monthly spend limit, and no company has a spend limit set yet. A new item needs item review, plus an item code when the company's ERP or settings require one. Streamlined approvals are off at all four companies, so raising never approves your own step.</footer>
+</div>
+
+<script>
+const STAGES=["Request","Indent approval","New item & code","Sourcing","Purchase order","PO approval","Receive & issue"];
+// step: [stageIndex, text, kind('a'|'u'|'i'|'g'), note]
+const COMPANIES=[
+{id:"wahren",name:"Wahren India",legal:"Wahren India Pvt Ltd",industry:"Pharmaceutical packaging manufacturer",
+ facts:[["Sites","5"],["Machines","52"],["Users","20"],["ERP","SAP Business One, live",1],["Item codes","Required (SAP)",1],["Indents","106 new · 3,125 imported"],["RFQs","44"],["POs","1,077"],["Requisite slips","1,685"]],
+ roles:[["Admin",2],["Purchase Manager",3],["Store Manager",2],["Engineer",4],["Maintenance",2],["Plant Head",2],["SAP User",1],["Accountant",2],["Super Admin",0,"none"]],
+ lanes:[
+  ["Engineer","4 people",[[0,"Cart → indent","a"],[0,"Direct procurement","a"],[0,"Requisite slip","a","Sees only their own slips"]]],
+  ["Maintenance","2 people",[[0,"Cart → indent","a","Sees every indent in the company"],[0,"Requisite slip","a"]]],
+  ["Plant Head","2 people",[[0,"Cart → indent","a"],[1,"Approve when raiser is over spend limit","i","No spend limits set (3 approvals in the past)"],[6,"Set spend limits","a"]]],
+  ["Store Manager","2 people",[[0,"Indent, incl. for a machine","a","47 of the new indents"],[0,"Requisite slip","a","Granted to both store managers"],[6,"GRN: receive goods","a"],[6,"Approve slips, self-consumption","a"],[6,"Request returns","a"]]],
+  ["Purchase Manager","3 people",[[2,"Review new item","a","33 reviews"],[3,"RFQ to vendors","a","44 RFQs"],[3,"Buy Now from Godown offers","a"],[4,"Raise vendor or Godown PO","a"],[5,"PO / RFQ approval","i","Switched off for this role"]]],
+  ["SAP User","1 person",[[2,"Give SAP item code","a","25 codes given"],[2,"Item & vendor master, bulk import","a"]]],
+  ["Admin","2 people",[[1,"Approve every indent","a","101 approvals"],[3,"Approve RFQ winner","a"],[5,"Approve PO","a","37 approved"],[6,"Team, sites, settings","a"]]],
+  ["Accountant","2 people",[[6,"Spend & consumption analytics","a"]]],
+  ["System","automatic",[[5,"Push approved PO to SAP B1","u","Godown supplier code SUP01024"]],"sys"],
+  ["Godown","& vendors",[[6,"Godown POs fulfilled by Godown's vendor network","g","263 Godown POs"]]]
+ ],
+ diff:[
+  "The only company using every role except Super Admin, and the only one with a separate SAP User. A new item goes through two people: the Purchase Manager reviews it, then the SAP User gives it a SAP code.",
+  "Admins approve every indent, RFQ and PO. Purchase Managers had RFQ and PO approval removed at company level.",
+  "All three Purchase Managers have vendor SAP review taken away, so vendor master stays with the SAP User.",
+  "Both Store Managers can raise requisite slips, not only approve them.",
+  "Approved POs go to SAP B1 automatically (live push, daily sync)."
+ ],
+ ovr:[["Role","Purchase Manager","PO approval, RFQ approval","r"],["Jitender Yadav, Nishu Jha, Pradeep Kumar","Purchase Manager","Vendor SAP review","r"],["Lalit Kumar, Sandeep Kumar","Store Manager","Raise requisite slip","g"]]},
+
+{id:"creative-graphics",name:"Creative Graphics",legal:"Creative Graphics Solutions (I) Ltd",industry:"Flexographic printing plate manufacturer",
+ facts:[["Sites","2"],["Machines","18"],["Users","7"],["ERP","Creative Graphics API, live",1],["Item codes","Required by ERP",1],["Indents","12"],["RFQs","0"],["POs","2 (Godown)"],["Requisite slips","4"],["Notifications","All switched off"]],
+ roles:[["Store Manager",1],["Admin",2],["Purchase Manager",1],["Engineer",1],["Maintenance",1],["Accountant",1],["Plant Head",0,"off"],["SAP User",0,"off"],["Super Admin",0,"off"]],
+ lanes:[
+  ["Store Manager","Dheeraj Singh",[[0,"Cart → indent","a","11 of 12 indents"],[0,"Requisite slip","a"],[2,"Review new item + give ERP item code","a","Store Managers here hold item code review"],[3,"Buy Now from Godown offers","a","Personal grant"],[4,"Raise Godown PO","a","Personal grant"],[5,"Can also approve PO","a","Personal grant"],[6,"GRN, approve slips, returns","a"]]],
+  ["Maintenance","1 person",[[0,"Cart → indent","a","Sees every indent in the company"],[0,"Requisite slip","a"]]],
+  ["Engineer","1 person",[[0,"Cart → indent","a"],[0,"Direct procurement","a"],[0,"Requisite slip","a","Own slips only"]]],
+  ["Purchase Manager","1 person",[[2,"Review new item","a"],[3,"RFQ to vendors","a","None raised yet"],[4,"Raise PO","a"],[5,"PO / RFQ approval","i","Switched off for this role"]]],
+  ["Admin","2 people",[[1,"Indent approval","i","Switched off for both Admins"],[3,"Approve RFQ winner","a"],[5,"Approve PO","a"],[6,"Team, sites, settings","a"]]],
+  ["Accountant","1 person",[[6,"Spend & consumption analytics","a"]]],
+  ["System","automatic",[[1,"Admin step approves itself","u","No one else holds Admin approval"],[5,"Push approved PO to Creative Graphics ERP","u","Sends item code; matches supplier by name + GSTIN"]],"sys"],
+  ["Godown","& vendors",[[6,"Godown POs fulfilled by Godown's vendor network","g"]]]
+ ],
+ diff:[
+  "The Store Manager is the buyer here: they raise most indents, give item codes, buy from Godown offers, raise POs and can approve them. The Purchase Manager has not raised an RFQ yet.",
+  "Indents land approved. Both Admins have indent approval turned off, so the Admin step approves itself.",
+  "Plant Head, SAP User and Super Admin are switched off. Item codes come from the Store Manager instead of a SAP User.",
+  "Every notification switch is off, and invoices print the company name in ship-to.",
+  "\"Hide rates until Admin picks\" is on but has no effect, because Admin-picks-quotes is off.",
+  "Onboarding is live with steps 6, 8 and 9 still unticked."
+ ],
+ ovr:[["Role","Purchase Manager","PO approval, RFQ approval","r"],["Role","Store Manager","Item SAP / code review","g"],["Muhammad Rafeeq, Rajeev Thakur","Admin","Indent admin approval","r"],["Dheeraj Singh","Store Manager","Buy Now (all), raise / edit / amend / cancel / approve PO, PO payment, requisite slip","g"]]},
+
+{id:"masters-india",name:"Masters India",legal:"Masters India Private Limited",industry:"Industry not set",
+ facts:[["Sites","2"],["Machines","5"],["Users","8"],["ERP","None"],["Item codes","Required, prefix CO",1],["Admin picks quotes","On",1],["Rates hidden from PM","Until Admin picks",1],["Indents","19"],["RFQs","1"],["POs","5 (Godown)"]],
+ roles:[["Purchase Manager",1],["Admin",1],["Store Manager",1],["Engineer",2],["Maintenance",1],["Accountant",2],["Plant Head",0,"off"],["SAP User",0,"off"],["Super Admin",0,"off"]],
+ lanes:[
+  ["Purchase Manager","Sadhana Patil",[[0,"Raise indent, incl. for a machine","a","14 of 19 indents; company grant"],[2,"Add item, bulk import, give item code","a","Personal grant; codes start CO"],[3,"RFQ to vendors","a","1 so far"],[3,"Buy Now rates","i","Hidden until Admin picks"],[4,"Generate Godown PO from Admin's pick","a"],[5,"PO / RFQ approval","i","Switched off for this role"],[6,"Manage inventory","a","Personal grant"]]],
+  ["Maintenance","1 person",[[0,"Cart → indent","a","5 indents"],[0,"Requisite slip","a"]]],
+  ["Engineer","2 people",[[0,"Cart → indent","a"],[0,"Direct procurement","a"],[0,"Requisite slip","a","Own slips only"]]],
+  ["Store Manager","1 person",[[0,"Indent, incl. for a machine","a"],[6,"GRN, approve slips, returns","a"]]],
+  ["Admin","Himank Goyal",[[3,"Set target price, pick quote on Buy Now","a","Gets the first-quote alert"],[5,"Approve PO","a","5 approved"],[6,"Team, sites, settings","a"]]],
+  ["Accountant","2 people",[[5,"Notified when a PO is approved","a"],[6,"Spend & consumption analytics","a"]]],
+  ["System","automatic",[[1,"Every indent step approves itself","u","Admin, item review; set by Admin-picks-quotes"],[2,"Code step waits for an item code","u","Item codes required"],[3,"First quote alert goes to Admin, not PM","u"]],"sys"],
+  ["Godown","& vendors",[[6,"Godown POs fulfilled by Godown's vendor network","g"]]]
+ ],
+ diff:[
+  "Admin picks quotes. Indents are approved the moment they are raised; the Admin then sets the target price and picks the winning quote on Buy Now, and the Purchase Manager only generates the PO.",
+  "The Purchase Manager does not see Buy Now rates until the Admin has picked, and cannot pick a quote.",
+  "The Purchase Manager is also the main requester (indents, including for a machine) and keeps the item master: adds items, bulk imports and gives item codes with the CO prefix.",
+  "No ERP. Item codes are still required by company setting.",
+  "Accountants get a notification on every PO approval; the Purchase Manager's sidebar shows Master Data."
+ ],
+ ovr:[["Role","Admin","Buy Now: view, offers, target price, pick quote","g"],["Role","Purchase Manager","Raise indent, raise for machine","g"],["Role","Purchase Manager","Buy Now pick quote, PO approval, RFQ approval","r"],["Himank Goyal","Admin","Indent admin approval (Buy Now repeated)","r"],["Sadhana Patil","Purchase Manager","Inventory manage, add item, bulk import, item request","g"],["Sadhana Patil","Purchase Manager","Vendor SAP review","r"]]},
+
+{id:"bliss",name:"Bliss Packaging",legal:"Bliss Packaging",industry:"Corrugated box manufacturer",
+ facts:[["Sites","2"],["Machines","2"],["Users","5"],["ERP","None"],["Item codes","Not required"],["Onboarding","All 9 steps done"],["Activity","No indents, RFQs or POs yet"]],
+ roles:[["Purchase Manager",1],["Admin",1],["Store Manager",1],["Plant Head",1],["Accountant",1],["Engineer",0,"none"],["Maintenance",0,"none"],["SAP User",0,"none"],["Super Admin",0,"off"]],
+ lanes:[
+  ["Purchase Manager","Vikas Choudhary",[[0,"Cart → indent, requisite slip","a","Personal grant"],[2,"Review new item","a","Approves itself if they raised it and no one else can review"],[3,"RFQ to vendors","a"],[3,"Buy Now from Godown offers","a"],[4,"Raise vendor or Godown PO","a"],[5,"Approve PO / RFQ winner","a","Keeps approval at this company"]]],
+  ["Plant Head","1 person",[[0,"Cart → indent","a"],[0,"Requisite slip","a"],[1,"Approve when raiser is over spend limit","i","No spend limits set"],[6,"Set spend limits","a"]]],
+  ["Store Manager","Pankaj Parihar",[[0,"Indent, incl. for a machine","a"],[0,"Requisite slip","a","Personal grant"],[6,"GRN, approve slips, returns","a"]]],
+  ["Admin","Kabir Sabharwal",[[1,"Indent approval","i","Switched off for the only Admin"],[3,"Approve RFQ winner","a"],[5,"Approve PO","a"],[6,"Team, sites, settings","a"]]],
+  ["Accountant","1 person",[[6,"Spend & consumption analytics","a"]]],
+  ["System","automatic",[[1,"Admin step approves itself","u","No one else holds Admin approval"]],"sys"],
+  ["Godown","& vendors",[[6,"Godown POs fulfilled by Godown's vendor network","g"]]]
+ ],
+ diff:[
+  "The closest to the default setup, and the only company where the Purchase Manager still approves RFQs and POs (alongside the Admin).",
+  "Indents land approved, because the only Admin has indent approval turned off.",
+  "No Engineers or Maintenance users. Requests come from the Plant Head, the Store Manager and the Purchase Manager, who was given cart and indent access.",
+  "No ERP and no item-code step, so a new item only needs the Purchase Manager's review.",
+  "Live and fully onboarded, but nothing has been raised yet."
+ ],
+ ovr:[["Kabir Sabharwal","Admin","Indent admin approval","r"],["Vikas Choudhary","Purchase Manager","Cart (all), raise indent, requisite slip draft / raise / view, item request","g"],["Pankaj Parihar","Store Manager","Raise requisite slip","g"]]}
+];
+
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const tabs=document.getElementById("tabs"), panel=document.getElementById("panel");
+
+COMPANIES.forEach(c=>{
+  const b=document.createElement("button");
+  b.className="tab";b.type="button";b.setAttribute("role","tab");b.id="tab-"+c.id;b.dataset.id=c.id;
+  const users=c.roles.reduce((s,r)=>s+r[1],0);
+  b.innerHTML=esc(c.name)+" <small>"+users+" users</small>";
+  b.addEventListener("click",()=>{location.hash=c.id});
+  tabs.appendChild(b);
+});
+tabs.addEventListener("keydown",e=>{
+  if(e.key!=="ArrowRight"&&e.key!=="ArrowLeft")return;
+  const ids=COMPANIES.map(c=>c.id), i=ids.indexOf(current());
+  const n=ids[(i+(e.key==="ArrowRight"?1:ids.length-1))%ids.length];
+  location.hash=n; document.getElementById("tab-"+n).focus();
+});
+
+function current(){const h=location.hash.slice(1);return COMPANIES.some(c=>c.id===h)?h:COMPANIES[0].id}
+
+function render(){
+  const id=current(), c=COMPANIES.find(x=>x.id===id);
+  tabs.querySelectorAll(".tab").forEach(t=>{const on=t.dataset.id===id;t.setAttribute("aria-selected",on);t.tabIndex=on?0:-1});
+  const facts=c.facts.map(f=>`<span class="fact${f[2]?" on":""}">${esc(f[0])}: <b>${esc(f[1])}</b></span>`).join("");
+  const roster=c.roles.map(r=>{
+    const cls=r[2]==="off"?" off":r[2]==="none"?" none":"";
+    const n=r[2]==="off"?"switched off":r[1]===0?"no users":r[1];
+    return `<span class="role${cls}">${esc(r[0])}<span class="n">${esc(n)}</span></span>`}).join("");
+  let grid=`<div class="colh">Role</div>`+STAGES.map((s,i)=>`<div class="colh"><span><span class="num">${i+1}</span>${esc(s)}</span></div>`).join("");
+  c.lanes.forEach(l=>{
+    grid+=`<div class="laneh${l[3]==="sys"?" sys":""}">${esc(l[0])}<small>${esc(l[1])}</small></div>`;
+    for(let i=0;i<STAGES.length;i++){
+      const steps=l[2].filter(s=>s[0]===i).map(s=>{
+        const k={a:"",u:" auto",i:" idle",g:" godown"}[s[2]];
+        return `<div class="step${k}">${esc(s[1])}${s[3]?`<small>${esc(s[3])}</small>`:""}</div>`}).join("");
+      grid+=`<div>${steps}</div>`;
+    }
+  });
+  const ovr=c.ovr.map(o=>`<tr><td>${esc(o[0])}</td><td>${esc(o[1])}</td><td class="${o[3]}">${o[3]==="g"?"+ added":"− removed"}</td><td>${esc(o[2])}</td></tr>`).join("");
+  panel.innerHTML=`<div class="panel" role="tabpanel" aria-labelledby="tab-${c.id}">
+    <div class="head"><div><h2>${esc(c.legal)}</h2><p>${esc(c.industry)}</p></div></div>
+    <div class="facts">${facts}</div>
+    <section><h3>Roles</h3><div class="roster">${roster}</div></section>
+    <section><h3>Flow by role</h3><div class="lanewrap"><div class="lanes">${grid}</div></div></section>
+    <div class="cols">
+      <section><h3>What is different here</h3><ul class="diff">${c.diff.map(d=>`<li>${esc(d)}</li>`).join("")}</ul></section>
+      <section><h3>Permission changes in prod</h3><div class="tblwrap"><table class="ovr"><thead><tr><th>Who</th><th>Role</th><th>Change</th><th>Permission</th></tr></thead><tbody>${ovr}</tbody></table></div></section>
+    </div></div>`;
+}
+window.addEventListener("hashchange",render);
+render();
+</script>
+
+</body></html>
